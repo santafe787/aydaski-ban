@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Matrix Stil Demo</title>
+  <style>
+    /* Ümumi stil */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      height: 100%;
+      overflow: hidden; /* scroll olmasın */
+      font-family: monospace;
+    }
+
+    /* Canvas tam ekran */
+    #matrixCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+    }
+
+    /* Ön panel: başlıq, düymə, mesaj */
+    .ui {
+      position: relative;
+      z-index: 1;
+      color: #32CD32; /* limegreen */
+      text-align: center;
+      padding-top: 18vh;
+    }
+
+    .title {
+      font-size: 28px;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      background: #32CD32;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+      box-shadow: 0 0 10px rgba(50,205,50,0.5);
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 14px rgba(50,205,50,0.75);
+    }
+
+    .message {
+      margin-top: 24px;
+      font-size: 20px;
+      display: none;
+      color: #9AEC79; /* bir az açıq yaşıl */
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+
+  <div class="ui">
+    <div class="title">Hesab Bloklamag isteyirsizse 
+    +994502767697 zeng edin
+    
+    </div>
+    <button class="btn" id="continueBtn">Davam et</button>
+    <div class="message" id="warning">⚠️ Demo: Aydaski hesabi bloklandi!!!!!!!!!! o7</div>
+  </div>
+
+  <script>
+    // Matrix yağışı effekti (canvas)
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Yaşıl simvollar — istəsən dəyişə bilərsən
+    const chars = 'アカサタナハマヤラワ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$#+-*/=<>(){}[]|@%&';
+    const fontSize = 16;
+    const columns = Math.floor(window.innerWidth / fontSize);
+
+    // Hər sütun üçün düşmə koordinatı (y)
+    const drops = Array(columns).fill(0).map(() => Math.floor(Math.random() * window.innerHeight / fontSize));
+
+    function drawMatrix() {
+      // Yüngül şəffaf qara örtük — iz buraxır (trail effect)
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#32CD32';
+      ctx.font = `${fontSize}px monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars.charAt(Math.floor(Math.random() * chars.length));
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        // Parlaq yaşıl baş simvol, qalanları normal
+        ctx.shadowColor = '#32CD32';
+        ctx.shadowBlur = 6;
+        ctx.fillText(text, x, y);
+
+        // Növbəti addım: təsadüfi sürət və reset
+        if (y > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+
+      // Kiçik variasiya: bəzi sütunların sürətini artırıb-azaltmaq
+      if (Math.random() > 0.98) {
+        const idx = Math.floor(Math.random() * drops.length);
+        drops[idx] += Math.random() > 0.5 ? 2 : -1;
+        if (drops[idx] < 0) drops[idx] = 0;
+      }
+
+      requestAnimationFrame(drawMatrix);
+    }
+
+    drawMatrix();
+
+    // Davam et düyməsi — xəbərdarlıq mesajını göstərir
+    const btn = document.getElementById('continueBtn');
+    const msg = document.getElementById('warning');
+    btn.addEventListener('click', () => {
+      msg.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
